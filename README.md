@@ -2,13 +2,14 @@
 
 Coursework for **CS4085 Deep Learning** at **Effat University**, College of Engineering (Fall 2026, instructor Dr. Naila Marir).
 
-The labs start with neural networks written from scratch in NumPy (forward and backward propagation, initialization, regularization) and move on to TensorFlow/Keras for CNNs, object detection, image segmentation and recurrent networks.
+The labs start with neural networks written from scratch in NumPy (forward and backward propagation, initialization, regularization) and move on to TensorFlow/Keras for CNNs, object detection, image segmentation and recurrent networks. The course project, LABEEB, applies LSTMs, uncertainty estimation and knowledge distillation to water desalination.
 
 **Author:** Dana Al Mounayer
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-from%20scratch-013243?logo=numpy&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-LSTM-EE4C2C?logo=pytorch&logoColor=white)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white)
 
 ## Repository structure
@@ -16,9 +17,8 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 ```
 .
 ├── labs/          # Lab notebooks, one folder per lab
-├── assessments/   # Lab quiz
 ├── lectures/      # Lecture notes
-└── project/       # Course project
+└── project/       # Course project: LABEEB
 ```
 
 ## Labs
@@ -34,12 +34,6 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 | 7 | [Image Segmentation with U-Net](labs/Lab7/DL_Lab7.ipynb) | Semantic segmentation of self-driving car camera images | TensorFlow, Keras |
 | 8 | [RNN, GRU and LSTM](labs/Lab8/DL_Lab8.ipynb) | RNN cells, gating, recurrent models in Keras, character-level text generation | NumPy, Keras |
 
-## Assessments
-
-| Item | Topics |
-|------|--------|
-| [Lab Quiz 2](assessments/DL_Quiz2.ipynb) | Hands-on quiz on a personal image dataset |
-
 ## Lectures
 
 - [Introduction to Deep Learning](lectures/Introduction%20to%20DL.docx)
@@ -47,9 +41,23 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 - [Chapter 1, Lecture 2](lectures/Chapter%201%20Lecture%202.html)
 - [Chapter 1, Lecture 3](lectures/Chapter%201%20Lecture%203.html)
 
-## Project
+## Project: LABEEB (لبيب)
 
-The course project is in the [`project/`](project/) folder.
+**Adaptive tiny deep learning for smart water desalination.** Team project with Jwdee Alamam. Code: [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB).
+
+Desalination plants need accurate, low-cost predictions of permeate flow (freshwater output), but large models cost time and energy that remote, renewable-powered sites may not have. LABEEB predicts permeate flow from a short window of sensor readings using a small model for routine predictions, and only calls a larger model when its uncertainty is high.
+
+- **M0, baseline:** an LSTM that predicts permeate flow.
+- **M1, uncertainty:** the same LSTM with MC Dropout, so each prediction comes with an uncertainty estimate.
+- **M2, TinyDL:** a smaller student LSTM trained by knowledge distillation from M1, keeping MC Dropout.
+- **Adaptive model selection:** M2 answers when it is confident, otherwise LABEEB escalates to M1.
+- **Resource-aware scheduling:** a rule-based scheduler picks a simulated computing node from battery level, renewable energy, workload and capacity.
+
+Data: NREL's experimental reverse-osmosis dataset, split by experiment file. Tools: Python, PyTorch, Google Colab.
+
+| File | Description |
+|------|-------------|
+| [LABEEB Proposal](project/LABEEB%20Proposal.pdf) | Motivation, related work, research question, method, hypotheses and experiment plan |
 
 ## Running the notebooks
 

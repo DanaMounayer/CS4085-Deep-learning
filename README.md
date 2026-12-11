@@ -18,7 +18,7 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 .
 ├── labs/          # Lab notebooks, one folder per lab
 ├── lectures/      # Lecture notes
-└── project/       # Course project: LABEEB
+└── project/       # Course project: LABEEB (code, notebooks, results, report, poster, video)
 ```
 
 ## Labs
@@ -43,7 +43,7 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 
 ## Project: LABEEB (لبيب)
 
-**Adaptive tiny deep learning for smart water desalination.** Team project with Jwdee Alamam. Code: [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB).
+**Adaptive tiny deep learning for smart water desalination.** Team project with Jwdee Alamam. Full project files are in [`project/`](project/) (copied from the team repo [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB)).
 
 Desalination plants need accurate, low-cost predictions of permeate flow (freshwater output), but large models cost time and energy that remote, renewable-powered sites may not have. LABEEB predicts permeate flow from a short window of sensor readings using a small model for routine predictions, and only calls a larger model when its uncertainty is high.
 
@@ -53,11 +53,19 @@ Desalination plants need accurate, low-cost predictions of permeate flow (freshw
 - **Adaptive model selection:** M2 answers when it is confident, otherwise LABEEB escalates to M1.
 - **Resource-aware scheduling:** a rule-based scheduler picks a simulated computing node from battery level, renewable energy, workload and capacity.
 
+**Results (validation, 3 seeds):** M2 is 15.8× smaller than M1, and LABEEB stays within 4.4% of M1's error while sending only 20% of inputs to M1, making it 47% faster with 74% fewer MACs.
+
 Data: NREL's experimental reverse-osmosis dataset, split by experiment file. Tools: Python, PyTorch, Google Colab.
 
 | File | Description |
 |------|-------------|
-| [LABEEB Proposal](project/LABEEB%20Proposal.pdf) | Motivation, related work, research question, method, hypotheses and experiment plan |
+| [Project README](project/README.md) | Overview, results, contributions and how to run |
+| [Final report](project/docs/Final%20Report.pdf) | Full paper (ACL format) with test-set results and error analysis |
+| [Poster](project/docs/Final%20Poster.pdf) | Final project poster |
+| [Video demo](project/video/LABEEB_Demo.mp4) | 1.5 min demo |
+| [Colab notebooks](project/notebooks/) | Data check, training M0/M1/M2, profiling, evaluation, test set |
+| [Results](project/results/) | Metrics and figures for every model |
+| [Proposal](project/docs/LABEEB__Item1_Proposal.pdf) | Motivation, related work, research question, method, hypotheses and experiment plan |
 
 ## Running the notebooks
 

@@ -62,7 +62,8 @@ Data: NREL's experimental reverse-osmosis dataset, split by experiment file. Too
 | [Project README](project/README.md) | Overview, results, contributions and how to run |
 | [Final report](project/docs/Final%20Report.pdf) | Full paper (ACL format) with test-set results and error analysis |
 | [Poster](project/docs/Final%20Poster.pdf) | Final project poster |
-| [Video demo](project/video/LABEEB_Demo.mp4) | 1.5 min demo |
+| [AI Day poster](project/docs/AI%20Day%20Poster.pdf) | Poster presented at the AI Day |
+| [Video demo](https://drive.google.com/file/d/14Kmmq1lRtkXpZm8enIC4NkdDJgfezRdd/view) | 1.5 min demo on Google Drive ([file in repo](project/video/LABEEB_Demo.mp4)) |
 | [Colab notebooks](project/notebooks/) | Data check, training M0/M1/M2, profiling, evaluation, test set |
 | [Results](project/results/) | Metrics and figures for every model |
 | [Proposal](project/docs/LABEEB__Item1_Proposal.pdf) | Motivation, related work, research question, method, hypotheses and experiment plan |

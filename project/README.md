@@ -7,7 +7,7 @@ Team project by **Dana Al Mounayer** and **Jwdee Alamam**.
 
 This folder is a copy of the team repository [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB), where the full commit history lives. The Colab notebooks still clone that repository when they run.
 
-**Final report:** [Final Report.pdf](docs/Final%20Report.pdf) · **Poster:** [Final Poster.pdf](docs/Final%20Poster.pdf) · **Video demo (1.5 min):** [LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
+**Final report:** [Final Report.pdf](docs/Final%20Report.pdf) · **Poster:** [Final Poster.pdf](docs/Final%20Poster.pdf) · **Video demo (1.5 min):** [watch on Google Drive](https://drive.google.com/file/d/14Kmmq1lRtkXpZm8enIC4NkdDJgfezRdd/view) · [LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
 
 ## Overview
 
@@ -71,6 +71,7 @@ project/
 | [Item 3 report](docs/LABEEB_Item3_Report.pdf) | M1, M2 and LABEEB results on validation |
 | [Final report](docs/Final%20Report.pdf) | Full paper with test-set results and error analysis |
 | [Poster](docs/Final%20Poster.pdf) | Final project poster |
+| [AI Day poster](docs/AI%20Day%20Poster.pdf) | Poster presented at the AI Day (participation) |
 | [Design notes](docs/M1_M2_design.md) · [Experiment plan](docs/experiment_plan.md) | What M1 and M2 change and why; experiments E1-E6 |
 
 ## How to run

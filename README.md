@@ -50,7 +50,7 @@ Off-grid desalination plants run on intermittent renewable energy, so their AI m
 - **LABEEB:** run M2; if its uncertainty is above a threshold, call M1.
 - **Energy-aware scheduler:** part of the long-term design, not evaluated yet.
 
-**Results (grouped 5-fold cross-validation over all 30 files, 3 seeds):** LABEEB matches always using M1 (RMSE 0.164 vs 0.163 L/min) with **55% lower latency** (1.60 vs 3.58 ms on one CPU core), and its uncertainty routing beats random routing on 21–27 of 30 files. The plain baseline M0 is still the most accurate and fastest model (0.142 L/min, 0.94 ms).
+**Results (grouped 5-fold cross-validation over all 30 files, 3 seeds):** LABEEB matches always using M1 (RMSE 0.164 vs 0.163 L/min) with **49% lower latency** (1.66 vs 3.25 ms on one CPU core), and its uncertainty routing beats random routing on 21–27 of 30 files. The plain baseline M0 is still the most accurate model (0.142 L/min) and is faster than LABEEB (1.00 vs 1.66 ms).
 
 Data: NREL *Experimental Wave Desalination Data with Variable Feed and Pressure Input* (2025). Tools: Python, PyTorch, Google Colab.
 

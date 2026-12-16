@@ -2,96 +2,100 @@
 
 ### Adaptive Tiny Deep Learning for Smart Water Desalination
 
-Course project for **CS4085 Deep Learning**, Effat University, Fall 2026 (supervisor Dr. Naila Marir).
-Team project by **Dana Al Mounayer** and **Jwdee Alamam**.
+**Intelligence That Adapts. Efficiency That Matters.**
 
-This folder is a copy of the team repository [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB), where the full commit history lives. The Colab notebooks still clone that repository when they run.
+Effat College of Engineering, Effat University · Supervisor: Dr. Naila Marir
+Team: Dana Al Mounayer, Jwdee Alamam
 
-**Final report:** [Final Report.pdf](docs/Final%20Report.pdf) · **Poster:** [Final Poster.pdf](docs/Final%20Poster.pdf) · **Video demo (1.5 min):** [watch on Google Drive](https://drive.google.com/file/d/14Kmmq1lRtkXpZm8enIC4NkdDJgfezRdd/view) · [LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
+**Paper (IEEE format):** [docs/paper/main.pdf](docs/paper/main.pdf) · **Poster:** [docs/final/Final_Poster.pdf](docs/final/Final_Poster.pdf) ·
+**Video demo (1.5 min):** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
 
 ## Overview
 
-LABEEB predicts **permeate flow** (fresh-water output, L/min) of a reverse-osmosis desalination unit from a 10-second window of sensor readings.
-A small distilled LSTM (TinyDL) makes every prediction first and estimates its own uncertainty with MC Dropout. Only when it is unsure does LABEEB call a larger LSTM. A rule-based scheduler (simulated) chooses where each model runs.
+Off-grid desalination plants run on intermittent renewable energy, so their AI must be accurate yet frugal.
+LABEEB is an AI system that acts as a **virtual flow sensor**: it estimates the current fresh-water (permeate) flow
+of a reverse-osmosis unit from 7 other sensors, as a backup and check for the real flow meter. A tiny distilled LSTM (M2)
+answers every request and estimates its own uncertainty with MC Dropout; only when it is unsure is the larger model (M1) called.
+A resource- and energy-aware scheduler is part of the long-term design but has not been evaluated yet.
 
 | Model | Description |
 |---|---|
-| M0 | LSTM baseline, single prediction |
-| M1 | Same LSTM + MC Dropout (prediction + uncertainty) |
-| M2 | Small student LSTM distilled from M1, keeps MC Dropout |
-| LABEEB | Run M2; if uncertainty > threshold, call M1 |
+| M0 | Baseline LSTM, deterministic (91k parameters) |
+| M1 | Same LSTM + MC Dropout, 10 passes (estimate + uncertainty) |
+| M2 | Tiny LSTM (5.8k parameters) distilled from M1, keeps MC Dropout |
+| LABEEB | Run M2; if its uncertainty > threshold, call M1 |
 
-**Stack:** Python, PyTorch, Google Colab (T4 GPU), ptflops, pandas, Matplotlib, LaTeX (ACL format).
+## Main results (grouped 5-fold cross-validation, all 30 files, 3 seeds = 15 runs)
 
-## Key results
+| Model (test folds) | RMSE (L/min) | Mean latency, 1 CPU core |
+|---|---|---|
+| M0 (baseline) | **0.142 ± 0.016** | **0.94 ms** |
+| M1 (always the large model) | 0.163 ± 0.020 | 3.58 ms |
+| M2 (tiny model alone) | 0.168 ± 0.024 | 1.50 ms |
+| **LABEEB** (M2 → M1, ~20% escalated) | 0.164 ± 0.021 | 1.60 ms |
+| M2, dropout off | 0.155 ± 0.021 | 0.63 ms |
+| Ridge / LightGBM (10 s window) | 0.163 / 0.167 | 0.02 / 0.08 ms |
 
-On validation (3 seeds, all costs measured on one CPU in one session):
+- **LABEEB vs always M1:** same accuracy (0.164 vs 0.163) with **55% lower latency** (1.60 vs 3.58 ms).
+- **Uncertainty vs random routing:** at the same escalation rate, LABEEB's uncertainty routing beats random routing on 21–27 of 30 files (paired Wilcoxon p < 0.001); the gain is small, and a simple low-feed-pressure rule does about as well.
+- **Where it works / fails:** the uncertainty catches 52% of the largest errors on familiar sine data but only 24% on unseen ocean-wave data (random = 20%); a threshold set on validation sent 3–45% of test windows to M1.
+- **Honest check:** the plain baseline M0 is still more accurate and faster than LABEEB.
+- Hypotheses: H1 partly supported (uncertainty works on sine data, not on ocean waves; M1 is 14.5% less accurate than M0); H2 mostly supported (15.8× fewer parameters, LABEEB within 1% of M1, 55% less time; escalation 21% on average instead of ≤ 20%).
 
-- **M2 is 15.8× smaller than M1** (5,793 vs 91,425 parameters, 0.025 MB).
-- **LABEEB stays within 4.4% of M1's RMSE** while sending only 20% of inputs to M1, so it is **47% faster** (1.70 vs 3.23 ms per prediction) and uses **74% fewer MACs**.
-- **Uncertainty-based routing beats random routing** at every threshold (0.231 vs 0.240 RMSE at 20%).
-- On the held-out test set (88% unseen ocean-wave WEC-Sim data), all models land within the seed spread (RMSE 0.196 to 0.205 L/min). Uncertainty still helps at low flow (0.247 → 0.222) but misses the largest ocean-wave errors, which the report discusses as the main limitation.
+All numbers: [`results/cv_summary/`](results/cv_summary). Paper: [`docs/paper/main.pdf`](docs/paper/main.pdf).
 
-| Model | Val RMSE (L/min) | Params | MACs (M) | Latency ms, median | Test RMSE |
-|---|---|---|---|---|---|
-| M0 baseline | 0.199 ± 0.001 | 91,425 | 3.7 | 0.99 | 0.196 ± 0.016 |
-| M1 MC Dropout (T=10) | 0.221 ± 0.002 | 91,425 | 37.0 | 3.23 | 0.201 ± 0.018 |
-| M2 distilled (T=10) | 0.244 ± 0.005 | 5,793 | 2.2 | 1.05 | 0.205 ± 0.013 |
-| LABEEB (tau = 80th pct) | 0.231 ± 0.003 | both | 9.6 | 1.10 (mean 1.70) | 0.204 ± 0.013 |
-
-Full tables: [results/final/main_table.csv](results/final/main_table.csv), [results/final/labeeb.csv](results/final/labeeb.csv), [results/test/test_table.csv](results/test/test_table.csv).
-
-![Accuracy vs latency](results/final/fig_accuracy_vs_latency.png)
-
-## Contributions
-
-- **Jwdee Alamam:** Milestone 2: M0 architecture and training, reference baselines, model-cost profiling with ptflops, M1/M2 design and the experiment plan.
-- **Dana Al Mounayer:** Item 3 and the final stage: M1 training with MC Dropout and uncertainty evaluation, M2 knowledge distillation and its ablation, same-CPU profiling and LABEEB routing, test-set evaluation and error analysis, the final report, poster and video demo.
-- **Both:** proposal, literature review, data check and file-level split, and the milestone reports.
-
-## Folder structure
+## Repository structure
 
 ```
-project/
-├── scripts/         data check, splits, models, training, profiling, evaluation, plots
-├── notebooks/       Colab notebooks 01-07; runs/ holds notebooks 04-06 with their outputs
-├── results/         metrics (JSON/CSV) and figures for M0, M1, M2, LABEEB and the test set
-├── splits/          exact train / validation / test file lists
-├── data/README.md   how to download the NREL dataset (data is not in the repo)
-├── docs/            proposal, milestone reports, Item 3 report, final report, poster, LaTeX source, design notes
-├── video/           1.5 min demo video
-└── requirements.txt
+LABEEB/
+├── README.md, requirements.txt, .gitignore   (data and model weights are NOT stored in the repo)
+├── data/README.md                            how to download the NREL dataset
+├── notebooks/
+│   └── LABEEB_cross_validation.ipynb         runs everything on Colab (T4 GPU, about 2-3 h)
+├── scripts/
+│   ├── dataset.py, models.py, train.py       data windows, M0/M1/M2, training (early stopping, MC Dropout, distillation)
+│   ├── cv_folds.py                           5 folds grouped by file (the two ocean-wave files in different folds)
+│   ├── cv_train.py                           trains M0, M1, M2, ridge and LightGBM on every fold and seed
+│   ├── latency_all.py                        latency of every method (mean, median, p95) on one CPU core
+│   ├── cv_analyze.py                         all result tables: per file, per data type, routing tests, paired tests
+│   └── plot_paper_figures.py                 paper figures
+├── splits/cv_folds.json                      the 5 cross-validation folds
+├── results/cv_summary/                       all results: tables, routing tests, latency
+├── video/LABEEB_Demo.mp4                     video demo (1.5 min)
+└── docs/
+    ├── paper/                                IEEE paper: main.pdf + LaTeX source
+    └── final/                                Final_Poster.pdf + poster_source/ (HTML)
 ```
-
-| Document | Description |
-|---|---|
-| [Proposal](docs/LABEEB__Item1_Proposal.pdf) | Motivation, research question, method, hypotheses |
-| [Milestone 1](docs/LABEEB_Item2_Milestone1.pdf) · [report](docs/LABEEB_Item2_Milestone1_Report.pdf) | Literature, research gap, dataset check and split |
-| [Milestone 2 report](docs/LABEEB_Item2_Milestone2_Report.pdf) | Methodology and M0 results |
-| [Item 3 report](docs/LABEEB_Item3_Report.pdf) | M1, M2 and LABEEB results on validation |
-| [Final report](docs/Final%20Report.pdf) | Full paper with test-set results and error analysis |
-| [Poster](docs/Final%20Poster.pdf) | Final project poster |
-| [AI Day poster](docs/AI%20Day%20Poster.pdf) | Poster presented at the AI Day (participation) |
-| [Design notes](docs/M1_M2_design.md) · [Experiment plan](docs/experiment_plan.md) | What M1 and M2 change and why; experiments E1-E6 |
 
 ## How to run
 
-**Colab:** open the notebooks in order, `notebooks/01_data_check_and_split.ipynb` to `notebooks/07_test_and_error_analysis.ipynb` (use a T4 GPU runtime for training). Notebooks 04 to 06 download zips with the model weights, which the next notebook asks you to upload. Weights are not stored in the repository.
+**Colab (easiest):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/LABEEB_cross_validation.ipynb)
+(choose a T4 GPU runtime, then Run all; finished runs are skipped if the session restarts)
 
 **Locally:**
 ```bash
-cd project
 pip install -r requirements.txt
 # download and unzip the data into data/raw/ (see data/README.md)
-python scripts/explore_data.py --data data/raw --out results/data_check
-python scripts/make_splits.py  --data data/raw --out splits --seed 42
-for s in 42 43 44; do python scripts/train.py --model m0 --seed $s --data data/raw; done
-for s in 42 43 44; do python scripts/train.py --model m1 --seed $s --data data/raw --save-weights; done
-for s in 42 43 44; do python scripts/train.py --model m2 --seed $s --data data/raw --save-weights; done
-python scripts/evaluate.py     --data data/raw --results results
+python scripts/cv_folds.py --data data/raw --out splits/cv_folds.json
+python scripts/cv_train.py --data data/raw --folds 0 1 2 3 4 --seeds 42 43 44 --save-weights
+python scripts/latency_all.py --data data/raw --results results/cv --out results/cv_summary
+python scripts/cv_analyze.py --results results/cv --out results/cv_summary
+python scripts/plot_paper_figures.py --summary results/cv_summary --out docs/paper/figures
 ```
 
 ## Dataset
 
 NREL, *Experimental Wave Desalination Data with Variable Feed and Pressure Input* (2025), CC BY 4.0.
-30 CSV files, 240,041 readings (one every 0.25 s), split by whole file: 18 train, 5 validation, 7 test.
+30 CSV files, 240,041 readings (one every 0.25 s): steady state (1), ramp (4), sine (23), WEC-Sim ocean waves (2).
+Removed inputs: Water Flux and Reject Flowrate (they leak the target), Backpressure Valve (constant), index/time and label columns.
+Each input is a 10 s window (40 readings × 7 sensors) inside one file.
+
+**Main evaluation:** grouped 5-fold cross-validation by file. Every file is tested exactly once; the two WEC-Sim files are in
+different folds; for test fold k, fold k+1 is the validation fold (early stopping and thresholds); 3 seeds per fold.
+
+## Evaluation
+
+- Accuracy: RMSE and MAE in L/min (regression, so no accuracy/F1); per file, per data type, per flow group, and on non-overlapping windows
+- Uncertainty: Spearman correlation with the error, and the share of the 10% largest errors among the 20% most uncertain windows (random = 20%)
+- Routing: uncertainty vs low feed pressure vs random at the same escalation rate (10/20/30%), 1000 random draws, paired Wilcoxon test over the 30 files
+- Cost: measured latency of every method (batch 1, one CPU core, 1000 test windows; mean, median, p95)

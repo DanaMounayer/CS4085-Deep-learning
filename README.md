@@ -18,7 +18,7 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 .
 ├── labs/          # Lab notebooks, one folder per lab
 ├── lectures/      # Lecture notes
-└── project/       # Course project: LABEEB (code, notebooks, results, report, poster, video)
+└── project/       # Course project: LABEEB (code, notebook, results, paper, poster, video)
 ```
 
 ## Labs
@@ -43,30 +43,29 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 
 ## Project: LABEEB (لبيب)
 
-**Adaptive tiny deep learning for smart water desalination.** Team project with Jwdee Alamam. Full project files are in [`project/`](project/) (copied from the team repo [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB)).
+**Adaptive tiny deep learning for smart water desalination.** Team project with Jwdee Alamam. Full project files are in [`project/`](project/) (a copy of the team repo [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB)).
 
-Desalination plants need accurate, low-cost predictions of permeate flow (freshwater output), but large models cost time and energy that remote, renewable-powered sites may not have. LABEEB predicts permeate flow from a short window of sensor readings using a small model for routine predictions, and only calls a larger model when its uncertainty is high.
+Off-grid desalination plants run on intermittent renewable energy, so their AI must be accurate yet frugal. LABEEB acts as a **virtual flow sensor**: it estimates the current fresh-water (permeate) flow of a reverse-osmosis unit from 7 other sensors, as a backup and check for the real flow meter. A tiny model answers every request, and a larger model is called only when the tiny one is unsure.
 
-- **M0, baseline:** an LSTM that predicts permeate flow.
-- **M1, uncertainty:** the same LSTM with MC Dropout, so each prediction comes with an uncertainty estimate.
-- **M2, TinyDL:** a smaller student LSTM trained by knowledge distillation from M1, keeping MC Dropout.
-- **Adaptive model selection:** M2 answers when it is confident, otherwise LABEEB escalates to M1.
-- **Resource-aware scheduling:** a rule-based scheduler picks a simulated computing node from battery level, renewable energy, workload and capacity.
+- **M0, baseline:** a deterministic LSTM (91k parameters).
+- **M1, uncertainty:** the same LSTM with MC Dropout (10 passes), so each estimate comes with an uncertainty.
+- **M2, TinyDL:** a tiny LSTM (5.8k parameters) distilled from M1, keeping MC Dropout.
+- **LABEEB:** run M2; if its uncertainty is above a threshold, call M1.
+- **Energy-aware scheduler:** part of the long-term design, not evaluated yet.
 
-**Results (validation, 3 seeds):** M2 is 15.8× smaller than M1, and LABEEB stays within 4.4% of M1's error while sending only 20% of inputs to M1, making it 47% faster with 74% fewer MACs.
+**Results (grouped 5-fold cross-validation over all 30 files, 3 seeds):** LABEEB matches always using M1 (RMSE 0.164 vs 0.163 L/min) with **55% lower latency** (1.60 vs 3.58 ms on one CPU core), and its uncertainty routing beats random routing on 21–27 of 30 files. The plain baseline M0 is still the most accurate and fastest model (0.142 L/min, 0.94 ms).
 
-Data: NREL's experimental reverse-osmosis dataset, split by experiment file. Tools: Python, PyTorch, Google Colab.
+Data: NREL *Experimental Wave Desalination Data with Variable Feed and Pressure Input* (2025). Tools: Python, PyTorch, Google Colab.
 
 | File | Description |
 |------|-------------|
-| [Project README](project/README.md) | Overview, results, contributions and how to run |
-| [Final report](project/docs/Final%20Report.pdf) | Full paper (ACL format) with test-set results and error analysis |
-| [Poster](project/docs/Final%20Poster.pdf) | Final project poster |
+| [Project README](project/README.md) | Overview, full results and how to run |
+| [Paper (IEEE format)](project/docs/paper/main.pdf) | Full paper with cross-validation results ([LaTeX source](project/docs/paper/)) |
+| [Poster](project/docs/final/Final_Poster.pdf) | Final project poster |
+| [Video demo](project/video/LABEEB_Demo.mp4) | 1.5 min demo |
+| [Colab notebook](project/notebooks/LABEEB_cross_validation.ipynb) | Runs the whole cross-validation pipeline (T4 GPU, about 2-3 h) |
+| [Results](project/results/cv_summary/) | All result tables: models, per file, routing tests, latency |
 | [AI Day poster](project/docs/AI%20Day%20Poster.pdf) | Poster presented at the AI Day |
-| [Video demo](https://drive.google.com/file/d/14Kmmq1lRtkXpZm8enIC4NkdDJgfezRdd/view) | 1.5 min demo on Google Drive ([file in repo](project/video/LABEEB_Demo.mp4)) |
-| [Colab notebooks](project/notebooks/) | Data check, training M0/M1/M2, profiling, evaluation, test set |
-| [Results](project/results/) | Metrics and figures for every model |
-| [Proposal](project/docs/LABEEB__Item1_Proposal.pdf) | Motivation, related work, research question, method, hypotheses and experiment plan |
 
 ## Running the notebooks
 

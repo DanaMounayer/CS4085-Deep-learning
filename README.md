@@ -17,7 +17,7 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 ```
 .
 ├── labs/          # Lab notebooks, one folder per lab
-├── lectures/      # Lecture notes
+├── notes/         # Notes
 └── project/       # Course project: LABEEB (code, notebook, results, paper, poster, video)
 ```
 
@@ -34,12 +34,9 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 | 7 | [Image Segmentation with U-Net](labs/Lab7/DL_Lab7.ipynb) | Semantic segmentation of self-driving car camera images | TensorFlow, Keras |
 | 8 | [RNN, GRU and LSTM](labs/Lab8/DL_Lab8.ipynb) | RNN cells, gating, recurrent models in Keras, character-level text generation | NumPy, Keras |
 
-## Lectures
+## Notes
 
-- [Introduction to Deep Learning](lectures/Introduction%20to%20DL.docx)
-- [Chapter 1, Lecture 1](lectures/Chapter%201%20Lecture%201.html)
-- [Chapter 1, Lecture 2](lectures/Chapter%201%20Lecture%202.html)
-- [Chapter 1, Lecture 3](lectures/Chapter%201%20Lecture%203.html)
+- [Introduction to Deep Learning](notes/Introduction%20to%20DL.docx): machine learning vs. deep learning
 
 ## Project: LABEEB (لبيب)
 

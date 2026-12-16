@@ -65,7 +65,7 @@ Data: NREL *Experimental Wave Desalination Data with Variable Feed and Pressure 
 | [Video demo](project/video/LABEEB_Demo.mp4) | 1.5 min demo |
 | [Colab notebook](project/notebooks/LABEEB_cross_validation.ipynb) | Runs the whole cross-validation pipeline (T4 GPU, about 2-3 h) |
 | [Results](project/results/cv_summary/) | All result tables: models, per file, routing tests, latency |
-| [AI Day poster](project/docs/AI%20Day%20Poster.pdf) | Poster presented at the AI Day |
+| [AI Day poster](project/docs/final/AI_Day_Poster.pdf) | Poster for the AI Day, with the final results |
 
 ## Running the notebooks
 

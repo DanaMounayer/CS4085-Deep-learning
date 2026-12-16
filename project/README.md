@@ -7,7 +7,7 @@
 Effat College of Engineering, Effat University · Supervisor: Dr. Naila Marir
 Team: Dana Al Mounayer, Jwdee Alamam
 
-**Paper (IEEE format):** [docs/paper/main.pdf](docs/paper/main.pdf) · **Poster:** [docs/final/Final_Poster.pdf](docs/final/Final_Poster.pdf) · **AI Day poster:** [docs/final/AI_Day_Poster.pdf](docs/final/AI_Day_Poster.pdf) ·
+**Paper (IEEE format):** [docs/LABEEB_Paper.pdf](docs/LABEEB_Paper.pdf) · **Poster:** [docs/Final_Poster.pdf](docs/Final_Poster.pdf) · **AI Day poster:** [docs/AI_Day_Poster.pdf](docs/AI_Day_Poster.pdf) ·
 **Video demo (1.5 min):** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
 
 ## Overview
@@ -42,13 +42,13 @@ A resource- and energy-aware scheduler is part of the long-term design but has n
 - **Honest check:** the plain baseline M0 is still more accurate and faster than LABEEB.
 - Hypotheses: H1 partly supported (uncertainty works on sine data, not on ocean waves; M1 is 14.5% less accurate than M0); H2 mostly supported (15.8× fewer parameters, LABEEB within 1% of M1, 55% less time; escalation 21% on average instead of ≤ 20%).
 
-All numbers: [`results/cv_summary/`](results/cv_summary). Paper: [`docs/paper/main.pdf`](docs/paper/main.pdf).
+All numbers: [`results/cv_summary/`](results/cv_summary). Paper: [`docs/LABEEB_Paper.pdf`](docs/LABEEB_Paper.pdf).
 
 ## Repository structure
 
 ```
 LABEEB/
-├── README.md, requirements.txt, .gitignore   (data and model weights are NOT stored in the repo)
+├── README.md, requirements.txt              (data and model weights are NOT stored in the repo)
 ├── data/README.md                            how to download the NREL dataset
 ├── notebooks/
 │   └── LABEEB_cross_validation.ipynb         runs everything on Colab (T4 GPU, about 2-3 h)
@@ -57,14 +57,11 @@ LABEEB/
 │   ├── cv_folds.py                           5 folds grouped by file (the two ocean-wave files in different folds)
 │   ├── cv_train.py                           trains M0, M1, M2, ridge and LightGBM on every fold and seed
 │   ├── latency_all.py                        latency of every method (mean, median, p95) on one CPU core
-│   ├── cv_analyze.py                         all result tables: per file, per data type, routing tests, paired tests
-│   └── plot_paper_figures.py                 paper figures
+│   └── cv_analyze.py                         all result tables: per file, per data type, routing tests, paired tests
 ├── splits/cv_folds.json                      the 5 cross-validation folds
 ├── results/cv_summary/                       all results: tables, routing tests, latency
 ├── video/LABEEB_Demo.mp4                     video demo (1.5 min)
-└── docs/
-    ├── paper/                                IEEE paper: main.pdf + LaTeX source
-    └── final/                                Final_Poster.pdf, AI_Day_Poster.pdf
+└── docs/                                     LABEEB_Paper.pdf (IEEE), Final_Poster.pdf, AI_Day_Poster.pdf
 ```
 
 ## How to run
@@ -80,7 +77,6 @@ python scripts/cv_folds.py --data data/raw --out splits/cv_folds.json
 python scripts/cv_train.py --data data/raw --folds 0 1 2 3 4 --seeds 42 43 44 --save-weights
 python scripts/latency_all.py --data data/raw --results results/cv --out results/cv_summary
 python scripts/cv_analyze.py --results results/cv --out results/cv_summary
-python scripts/plot_paper_figures.py --summary results/cv_summary --out docs/paper/figures
 ```
 
 ## Dataset

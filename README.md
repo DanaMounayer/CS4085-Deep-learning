@@ -18,7 +18,7 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 .
 ├── labs/          # Lab notebooks, one folder per lab
 ├── notes/         # Notes
-└── project/       # Course project: LABEEB (code, notebook, results, paper, poster, video)
+└── project/       # Course project LABEEB: paper, posters, video, notebook, code, results
 ```
 
 ## Labs
@@ -40,32 +40,45 @@ The labs start with neural networks written from scratch in NumPy (forward and b
 
 ## Project: LABEEB (لبيب)
 
-**Adaptive tiny deep learning for smart water desalination.** Team project with Jwdee Alamam. Full project files are in [`project/`](project/) (a copy of the team repo [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB)).
+**LABEEB: Adaptive Tiny Deep Learning for Smart Water Desalination.** Team project with Jwdee Alamam, supervised by Dr. Naila Marir. All project files are in [`project/`](project/), a copy of the team repo [JudyAlimam/LABEEB](https://github.com/JudyAlimam/LABEEB).
 
-Off-grid desalination plants run on intermittent renewable energy, so their AI must be accurate yet frugal. LABEEB acts as a **virtual flow sensor**: it estimates the current fresh-water (permeate) flow of a reverse-osmosis unit from 7 other sensors, as a backup and check for the real flow meter. A tiny model answers every request, and a larger model is called only when the tiny one is unsure.
+**Idea.** Off-grid desalination plants run on limited renewable energy, so their AI must be accurate and cheap to run. LABEEB is a **virtual flow sensor**: it estimates the current fresh-water (permeate) flow of a reverse-osmosis unit from 7 other sensors, as a backup and check for the real flow meter. A tiny model answers every request, and a larger model is called only when the tiny one is unsure.
 
-- **M0, baseline:** a deterministic LSTM (91k parameters).
-- **M1, uncertainty:** the same LSTM with MC Dropout (10 passes), so each estimate comes with an uncertainty.
-- **M2, TinyDL:** a tiny LSTM (5.8k parameters) distilled from M1, keeping MC Dropout.
-- **LABEEB:** run M2; if its uncertainty is above a threshold, call M1.
-- **Energy-aware scheduler:** part of the long-term design, not evaluated yet.
+| Model | What it is | Parameters |
+|-------|------------|-----------:|
+| M0 | Baseline LSTM, one pass | 91k |
+| M1 | Same LSTM with MC Dropout (10 passes), gives an uncertainty | 91k |
+| M2 | Tiny LSTM distilled from M1, with MC Dropout | 5.8k |
+| LABEEB | Run M2; if its uncertainty is above a threshold, call M1 | 97k (both) |
 
-**Results (grouped 5-fold cross-validation over all 30 files, 3 seeds):** LABEEB matches always using M1 (RMSE 0.164 vs 0.163 L/min) with **49% lower latency** (1.66 vs 3.25 ms on one CPU core), and its uncertainty routing beats random routing on 21–27 of 30 files. The plain baseline M0 is still the most accurate model (0.142 L/min) and is faster than LABEEB (1.00 vs 1.66 ms).
+**Data.** NREL *Experimental Wave Desalination Data with Variable Feed and Pressure Input* (2025): 30 files, 240,041 readings.
 
-Data: NREL *Experimental Wave Desalination Data with Variable Feed and Pressure Input* (2025). Tools: Python, PyTorch, Google Colab.
+**Results** (grouped 5-fold cross-validation by file, 3 seeds; latency on one CPU core):
+
+| Model | Test RMSE (L/min) | Latency |
+|-------|------------------:|--------:|
+| **M0** | **0.142** | 1.00 ms |
+| M1 | 0.163 | 3.25 ms |
+| M2 | 0.168 | 1.10 ms |
+| **LABEEB** | 0.164 | 1.66 ms |
+
+- LABEEB keeps M1's accuracy with **49% lower latency**, and its uncertainty routing beats random routing on 21–27 of 30 files.
+- Under unseen ocean-wave conditions the uncertainty barely tracks the error, so routing is close to random there.
+- The plain baseline **M0 is still the most accurate** model and is faster than LABEEB.
+- The energy-aware scheduler is future work and was not evaluated.
 
 | File | Description |
 |------|-------------|
-| [Project README](project/README.md) | Overview, full results and how to run |
-| [Paper (IEEE format)](project/docs/LABEEB_Paper.pdf) | Full paper with cross-validation results |
-| [Poster](project/docs/Final_Poster.pdf) | Final project poster |
+| [Paper (IEEE format)](project/docs/LABEEB_Paper.pdf) | Full paper |
+| [Poster](project/docs/Final_Poster.pdf) · [AI Day poster](project/docs/AI_Day_Poster.pdf) | Final posters |
 | [Video demo](https://drive.google.com/file/d/1kyU2Q0AlvGZ_MA1FH_ZmztErjzXZWGg5/view) | 1.5 min demo on Google Drive ([file in repo](project/video/LABEEB_Demo.mp4)) |
-| [Colab notebook](project/notebooks/LABEEB_cross_validation.ipynb) | Runs the whole cross-validation pipeline (T4 GPU, about 2-3 h) |
-| [Results](project/results/cv_summary/) | All result tables: models, per file, routing tests, latency |
-| [AI Day poster](project/docs/AI_Day_Poster.pdf) | Poster for the AI Day, with the final results |
+| [Colab notebook](project/notebooks/LABEEB_cross_validation.ipynb) | The whole pipeline, with outputs |
+| [Results](project/results/cv_summary/) | All result tables |
+| [Project README](project/README.md) | Full results and details |
 
 ## Running the notebooks
 
 1. Open a notebook in [Google Colab](https://colab.research.google.com/) (File › Open notebook › GitHub) or clone the repo and run `jupyter lab`.
 2. Labs 1 to 4 need only NumPy and Matplotlib. Labs 5 to 8 need TensorFlow, which Colab already has.
 3. Labs 6 and 7 read their model and image data from Google Drive (`My Drive/ML_Labs/Lab6` and `Lab7`), as described at the top of each notebook.
+4. LABEEB: open [`project/notebooks/LABEEB_cross_validation.ipynb`](project/notebooks/LABEEB_cross_validation.ipynb) in Colab with a T4 GPU and run all cells (about 2–3 hours). It downloads the dataset itself.
